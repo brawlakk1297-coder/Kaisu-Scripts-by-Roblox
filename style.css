@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Roblox Scripts Showcase</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1e1e24; color: #fff; max-width: 900px; margin: 0 auto; padding: 20px; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        .btn { background: #007bff; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-size: 14px; }
+        
+        .search-container { margin: 20px 0; display: flex; gap: 10px; }
+        .search-input { flex: 1; padding: 12px; background: #111; border: 1px solid #444; border-radius: 5px; color: white; font-size: 16px; }
+        .search-btn { background: #007bff; color: white; border: none; padding: 0 20px; border-radius: 5px; cursor: pointer; }
+        .clear-btn { background: #6c757d; color: white; text-decoration: none; padding: 12px 20px; border-radius: 5px; font-size: 14px; display: flex; align-items: center; }
+
+        .post { background: #2a2a35; padding: 20px; margin-top: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .media-container { display: flex; gap: 15px; margin: 15px 0; flex-wrap: wrap; }
+        img, video { max-width: 100%; max-height: 300px; border-radius: 5px; background: #000; }
+        
+        /* Стили для блока скрипта и кнопки копирования */
+        .script-header { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .copy-btn { background: #ffc107; color: #111; border: none; padding: 8px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .copy-btn.copied { background: #28a745; color: white; }
+        pre { background: #111; padding: 15px; border-radius: 5px; overflow-x: auto; color: #00ffcc; font-family: monospace; position: relative; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Мои Скрипты Roblox</h1>
+        <% if (isAdmin) { %>
+            <div>
+                <a href="/admin" class="btn" style="background: #28a745;">+ Добавить</a>
+                <a href="/logout" class="btn" style="background: #dc3545;">Выйти</a>
+            </div>
+        <% } else { %>
+            <a href="/login" class="btn">Войти как автор</a>
+        <% } %>
+    </header>
+
+    <form action="/" method="GET" class="search-container">
+        <input type="text" name="search" class="search-input" placeholder="Поиск по названию или коду скрипта..." value="<%= searchQuery %>">
+        <button type="submit" class="search-btn">Найти</button>
+        <% if (searchQuery) { %>
+            <a href="/" class="clear-btn">Сбросить</a>
+        <% } %>
+    </form>
+
+    <% if (posts.length === 0) { %>
+        <p style="text-align: center; margin-top: 40px; color: #aaa;">
+            <% if (searchQuery) { %>
+                По запросу «<%= searchQuery %>» ничего не найдено.
+            <% } else { %>
+                Скриптов пока нет.
+            <% } %>
+        </p>
+    <% } %>
+
+    <% posts.forEach(post => { %>
+        <div class="post">
+            <h2><%= post.title %> <span style="font-size: 12px; color: #888;"><%= post.date %></span></h2>
+            
+            <div class="media-container">
+                <% if (post.image) { %> <img src="<%= post.image %>" alt="Preview"> <% } %>
+                <% if (post.video) { %> <video src="<%= post.video %>" controls></video> <% } %>
+            </div>
+
+            <!-- Шапка кода с кнопкой копирования -->
+            <div class="script-header">
+                <h3>Скрипт:</h3>
+                <button class="copy-btn" onclick="copyScript(this, '<%= post.id %>')">Скопировать</button>
+            </div>
+            <!-- Скрытый текстовый блок для точного копирования -->
+            <textarea id="raw-<%= post.id %>" style="display:none;"><%= post.script %></textarea>
+            <pre><code><%= post.script %></code></pre>
+        </div>
+    <% }) %>
+
+    <!-- Скрипт для работы кнопки копирования -->
+    <script>
+        function copyScript(button, postId) {
+            // Находим скрытый текст скрипта
+            const textToCopy = document.getElementById('raw-' + postId).value;
+            
+            // Используем современный API для копирования в буфер
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                // Меняем текст и стиль кнопки при успешном копировании
+                const originalText = button.innerText;
+                button.innerText = 'Скопировано!';
+                button.classList.add('copied');
+                button.disabled = true;
+
+                // Через 2 секунды возвращаем кнопку в исходное состояние
+                setTimeout(() => {
+                    button.innerText = originalText;
+                    button.classList.remove('copied');
+                    button.disabled = false;
+                }, 2000);
+            }).catch(err => {
+                console.error('Ошибка при копировании: ', err);
+                alert('Не удалось скопировать скрипт автоматически.');
+            });
+        }
+    </script>
+</body>
+      </html>
